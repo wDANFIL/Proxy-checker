@@ -1,0 +1,10 @@
+# Игнорируем файлы состояния и буфера
+config.json
+tmp_proxy.txt
+local.txt
+work_proxy.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*.log
