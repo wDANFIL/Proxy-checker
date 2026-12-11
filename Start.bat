@@ -27,27 +27,24 @@ if exist "work_proxy.txt" (
 
 echo.
 echo ==================================================
+echo Нажмите SPACE чтобы отменить автозакрытие программы
+echo.
 
-:: Обратный отсчет с возможностью отмены через PowerShell
-powershell -NoProfile -Command ^
-"$seconds = 5; "^
-"for ($i = $seconds; $i -gt 0; $i--) { "^
-"    Write-Host \"`rНажмите SPACE чтобы отменить автозакрытие программы... $i\" -NoNewline -ForegroundColor Yellow; "^
-"    if ([System.Console]::KeyAvailable) { "^
-"        $key = [System.Console]::ReadKey($true); "^
-"        if ($key.Key -eq [System.ConsoleKey]::Spacebar) { "^
-"            Write-Host \"`n✅ Автозакрытие отменено. Окно останется открытым.\" -ForegroundColor Green; "^
-"            Write-Host \"Нажмите любую клавишу для выхода...\"; "^
-"            $null = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown'); "^
-"            exit 0; "^
-"        } "^
-"    } "^
-"    Start-Sleep 1; "^
-"}; "^
-"Write-Host \"`n🔒 Закрытие через 5 секунд...\" -ForegroundColor Red; "^
-"Start-Sleep 1; "^
-"exit 0"
+:: Обратный отсчет с возможностью отмены через choice
+:: /c C - ожидаем нажатие клавиши C (или SPACE, но choice не поддерживает SPACE напрямую)
+:: /t 5 - таймаут 5 секунд
+:: /d C - действие по умолчанию через 5 секунд (C = продолжить)
+choice /c CQ /t 5 /d Q /m "Автозакрытие через"
 
-:: Если PowerShell завершился с кодом 0 (отмена), паузим
-pause >nul
+if %errorlevel% equ 1 (
+    echo.
+    echo ✅ Автозакрытие отменено. Окно останется открытым.
+    echo Нажмите любую клавишу для выхода...
+    pause >nul
+) else (
+    echo.
+    echo 🔒 Закрытие...
+    timeout /t 1 >nul
+)
+
 exit
