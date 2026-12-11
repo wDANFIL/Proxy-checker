@@ -1,50 +1,38 @@
 @echo off
-chcp 65001 >nul
 title ProxyT Checker
 
 :: Переходим в папку, где лежит этот bat-файл
 cd /d "%~dp0"
 
-:: Проверяем, что Python установлен
+:: Проверка наличия Python
 python --version >nul 2>&1
 if %errorlevel% neq 0 (
-    echo ❌ Python не найден! Установите Python и добавьте его в PATH.
+    echo [ERROR] Python ne nayden! Ustanovite Python i dobavte ego v PATH.
     pause
     exit /b 1
 )
 
-:: Запускаем скрипт
-echo 🚀 Запуск ProxyT Checker...
+echo.
+echo [1/3] Zapusk proverki proksi...
 echo.
 python main.py
 
-:: Открываем файл
+echo.
+echo [2/3] Otkrytie faila work_proxy.txt...
 if exist "work_proxy.txt" (
     start "" "work_proxy.txt"
 ) else (
-    echo ⚠️ Файл work_proxy.txt не найден.
+    echo [WARNING] Fail work_proxy.txt ne nayden!
 )
 
 echo.
-echo ==================================================
-echo Нажмите SPACE чтобы отменить автозакрытие программы
+echo [3/3] Zavershenie raboty...
 echo.
 
-:: Обратный отсчет с возможностью отмены через choice
-:: /c C - ожидаем нажатие клавиши C (или SPACE, но choice не поддерживает SPACE напрямую)
-:: /t 5 - таймаут 5 секунд
-:: /d C - действие по умолчанию через 5 секунд (C = продолжить)
-choice /c CQ /t 5 /d Q /m "Автозакрытие через"
+:: Надежный обратный отсчет на PowerShell (одной строкой). 
+:: Поддерживает пробел (Spacebar) или клавишу C для отмены.
+powershell -NoProfile -Command "$s=5; for($i=$s;$i -gt 0;$i--){Write-Host \"`rZakroetsya cherez $i sek. Nazhmite SPACE ili C dlya otmeny...\" -NoNewline -ForegroundColor Cyan; if([console]::KeyAvailable){$k=[console]::ReadKey($true); if($k.Key -eq 'Spacebar' -or $k.Key -eq 'C'){Write-Host \"`n[OK] Avtozakrytie otmeneno. Nazhmite lyubuyu klavishu dlya vyhoda.\" -ForegroundColor Green; $host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown') | Out-Null; exit 1}}; Start-Sleep 1}; Write-Host \"`n[!] Zakrytie okna...\" -ForegroundColor Red; Start-Sleep 1; exit 0"
 
-if %errorlevel% equ 1 (
-    echo.
-    echo ✅ Автозакрытие отменено. Окно останется открытым.
-    echo Нажмите любую клавишу для выхода...
-    pause >nul
-) else (
-    echo.
-    echo 🔒 Закрытие...
-    timeout /t 1 >nul
-)
-
+:: Если PowerShell вернул код 1 (была нажата клавиша отмены), мы просто выходим из батника, оставляя окно открытым (благодаря паузе внутри PowerShell).
+:: Если вернул 0 (время вышло), окно закроется следующей командой.
 exit
